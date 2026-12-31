@@ -1,0 +1,18 @@
+@inject GameSession Session
+
+<div class="panel">
+    <h2>Purchase</h2>
+    <p>Place new units on <strong>@MapCatalog.Get(Session.Placement).Name</strong>. Tap an owned front to change the depot.</p>
+    <p>Treasury: @Session.State!.SupplyOf(Session.State.ActiveSide)</p>
+    <div class="row">
+        <button class="btn primary" disabled="@(Session.State.SupplyOf(Session.State.ActiveSide) < 3)"
+                @onclick="() => Session.Act(e => e.Buy(UnitKind.RifleCorps, Session.Placement))">
+            Rifle corps · 3
+        </button>
+        <button class="btn primary" disabled="@(Session.State.SupplyOf(Session.State.ActiveSide) < 4)"
+                @onclick="() => Session.Act(e => e.Buy(UnitKind.GunBattery, Session.Placement))">
+            Gun battery · 4
+        </button>
+    </div>
+    <button class="btn" @onclick="() => Session.Act(e => e.EndPurchase())">End Purchase</button>
+</div>

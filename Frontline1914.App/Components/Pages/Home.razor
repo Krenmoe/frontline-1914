@@ -1,0 +1,65 @@
+@page "/"
+@implements IDisposable
+@inject GameSession Session
+@inject NavigationManager Nav
+
+<h1>Frontline 1914</h1>
+<p class="lede">An original two-staff campaign for the Central Powers and the Entente. Purchase, march, battle, supply.</p>
+
+@if (!string.IsNullOrEmpty(Session.LastError))
+{
+    <p class="error">@Session.LastError</p>
+}
+
+<div class="stack">
+    <button class="btn primary" @onclick="() => ShowNew = true">New Game</button>
+    <button class="btn" disabled="@(!Session.HasSave)" @onclick="Continue">Continue</button>
+    <button class="btn danger" disabled="@(!Session.HasSave)" @onclick="Reset">Reset</button>
+    <button class="btn ghost" @onclick='() => Nav.NavigateTo("/rules")'>Rules</button>
+</div>
+
+@if (ShowNew)
+{
+    <div class="sheet">
+        <h2>New campaign</h2>
+        <p>Solo plays against the other staff. Two staffs pass the phone; the board is hidden between turns.</p>
+        <button class="btn primary" @onclick="() => Start(GameMode.Solo, Side.Central)">Solo — Central Powers</button>
+        <button class="btn primary" @onclick="() => Start(GameMode.Solo, Side.Entente)">Solo — Entente</button>
+        <button class="btn" @onclick="() => Start(GameMode.Hotseat, Side.Central)">Two staffs, pass the phone</button>
+        <button class="btn ghost" @onclick="() => ShowNew = false">Cancel</button>
+    </div>
+}
+
+@code {
+    private bool ShowNew;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += OnChanged;
+        await Session.InitializeAsync();
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task Start(GameMode mode, Side side)
+    {
+        await Session.NewGameAsync(mode, side);
+        Nav.NavigateTo("/play");
+    }
+
+    private async Task Continue()
+    {
+        if (await Session.ContinueAsync())
+        {
+            Nav.NavigateTo("/play");
+        }
+    }
+
+    private async Task Reset()
+    {
+        await Session.ResetAsync();
+        ShowNew = false;
+    }
+
+    public void Dispose() => Session.Changed -= OnChanged;
+}

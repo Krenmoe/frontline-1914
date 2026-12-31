@@ -1,0 +1,163 @@
+﻿:root {
+    --ink: #1b1710;
+    --paper: #efe4cc;
+    --paper-2: #e2d3b0;
+    --brass: #b0893e;
+    --central: #6e5a32;
+    --central-fill: #8d7340;
+    --entente: #2b5870;
+    --entente-fill: #3d7390;
+    --danger: #8a3030;
+    --ok: #2f5a38;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+    min-height: 100%;
+}
+
+#app { min-height: 100dvh; }
+
+.shell {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 12px 28px;
+    min-height: 100dvh;
+}
+
+h1, h2 { margin: 0 0 8px; font-weight: 700; letter-spacing: 0.02em; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.2rem; }
+
+.lede { color: #d8c9a4; line-height: 1.4; }
+
+.stack, .sheet, .panel, .cover {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sheet, .panel, .cover, .rules-block {
+    background: #261f16;
+    border: 1px solid #4a3d28;
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+}
+
+.btn {
+    min-height: 52px;
+    border-radius: 12px;
+    border: 1px solid #6a5836;
+    background: #3a3020;
+    color: var(--paper);
+    font-size: 1.05rem;
+    padding: 10px 14px;
+    width: 100%;
+}
+
+.btn.primary { background: var(--brass); color: #1b1710; border-color: #d4b36a; font-weight: 700; }
+.btn.danger { background: var(--danger); border-color: #c45a5a; }
+.btn.ghost { background: transparent; }
+.btn.compact { min-height: 44px; width: auto; min-width: 52px; padding: 8px 12px; }
+.btn:disabled { opacity: 0.45; }
+
+.row, .chip-row, .topbar, .staff-line, .stepper, .phase-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.row .btn { flex: 1; }
+.topbar { justify-content: space-between; margin-bottom: 8px; }
+.topbar strong { font-size: 1rem; }
+
+.phase-bar { margin: 8px 0; }
+.phase {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px;
+    border-radius: 8px;
+    background: #2c2418;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.phase.on { background: var(--brass); color: #1b1710; font-weight: 700; }
+
+.staff-line { justify-content: space-between; font-size: 0.95rem; margin-bottom: 8px; }
+.central { color: #e0c27a; }
+.entente { color: #8ec4dc; }
+
+.map { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.map-sea { fill: #1a2830; }
+.lane { stroke: #6d7d72; stroke-width: 1.4; opacity: 0.7; }
+.node rect { stroke: #1b1710; stroke-width: 1.5; }
+.node.own-central rect { fill: var(--central-fill); }
+.node.own-entente rect { fill: var(--entente-fill); }
+.node.selected rect { stroke: #f3e2b0; stroke-width: 3; }
+.node.contested rect { stroke: #e07050; stroke-width: 2.5; }
+.node-name, .node-units {
+    fill: #f7f0de;
+    text-anchor: middle;
+    font-size: 9px;
+    pointer-events: none;
+}
+.node-units { font-size: 8px; opacity: 0.95; }
+
+.stepper { justify-content: space-between; }
+.stepper span { flex: 1; }
+
+.dice { display: flex; flex-direction: column; gap: 8px; }
+.pips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.pip {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #efe4cc;
+    color: #1b1710;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.front-list { padding-left: 18px; line-height: 1.45; }
+.compact-list { max-height: 220px; overflow: auto; }
+.status { color: #e0c27a; }
+.error { color: #f0a0a0; }
+.rules-block p { line-height: 1.45; margin: 0; }
+
+.cover { min-height: 70dvh; justify-content: center; text-align: center; }
+
+#blazor-error-ui {
+    background: #3a2010;
+    color: var(--paper);
+    bottom: 0;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+.status-bar-safe-area { display: none; }
+
+@supports (-webkit-touch-callout: none) {
+    .status-bar-safe-area {
+        display: flex;
+        position: sticky;
+        top: 0;
+        height: env(safe-area-inset-top);
+        background-color: #1b1710;
+        width: 100%;
+        z-index: 1;
+    }
+}

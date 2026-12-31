@@ -1,0 +1,106 @@
+@page "/play"
+@implements IDisposable
+@inject GameSession Session
+@inject NavigationManager Nav
+
+@if (Session.State is null)
+{
+    <p>No campaign loaded.</p>
+    <button class="btn" @onclick='() => Nav.NavigateTo("/")'>Home</button>
+}
+else if (Session.State.Phase == GamePhase.Victory)
+{
+    <VictoryScreen />
+}
+else if (Session.State.Phase == GamePhase.Handoff)
+{
+    <HandoffScreen />
+}
+else
+{
+    <div class="topbar">
+        <button class="btn ghost compact" @onclick='() => Nav.NavigateTo("/")'>Menu</button>
+        <strong>Frontline 1914</strong>
+        <button class="btn ghost compact" @onclick='() => Nav.NavigateTo("/rules")'>Rules</button>
+    </div>
+
+    <PhaseBar />
+    <SchematicMap OnTap="OnFrontTap" />
+
+    @if (!string.IsNullOrEmpty(Session.Status))
+    {
+        <p class="status">@Session.Status</p>
+    }
+
+    @if (Session.State.Phase == GamePhase.Purchase)
+    {
+        <PurchasePanel />
+    }
+    else if (Session.State.Phase == GamePhase.March)
+    {
+        <MarchPanel />
+    }
+    else if (Session.State.Phase == GamePhase.Battle)
+    {
+        <BattlePanel />
+    }
+    else if (Session.State.Phase == GamePhase.Supply)
+    {
+        <SupplyPanel />
+    }
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.Changed += OnChanged;
+        if (Session.State is null)
+        {
+            Nav.NavigateTo("/");
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task OnFrontTap(FrontId id)
+    {
+        if (Session.State is null) return;
+        Session.Selected = id;
+        var phase = Session.State.Phase;
+        var front = Session.State.Front(id);
+
+        if (phase == GamePhase.Purchase && front.Owner == Session.State.ActiveSide && !front.IsContested)
+        {
+            Session.Placement = id;
+        }
+        else if (phase == GamePhase.March)
+        {
+            if (Session.MarchFrom is null)
+            {
+                if (front.ReadyRifles(Session.State.ActiveSide) + front.ReadyBatteries(Session.State.ActiveSide) > 0)
+                {
+                    Session.MarchFrom = id;
+                    Session.MarchRifles = Math.Min(1, front.ReadyRifles(Session.State.ActiveSide));
+                    Session.MarchBatteries = 0;
+                }
+            }
+            else if (Session.MarchFrom == id)
+            {
+                Session.MarchFrom = null;
+            }
+            else if (MapCatalog.AreAdjacent(Session.MarchFrom.Value, id))
+            {
+                Session.Selected = id;
+            }
+        }
+        else if (phase == GamePhase.Battle && front.IsContested)
+        {
+            await Session.Act(e => e.SelectBattle(id));
+            return;
+        }
+
+        Session.Notify();
+    }
+
+    public void Dispose() => Session.Changed -= OnChanged;
+}

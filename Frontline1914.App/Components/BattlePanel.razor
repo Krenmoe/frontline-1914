@@ -1,0 +1,78 @@
+@inject GameSession Session
+
+<div class="panel">
+    <h2>Battle</h2>
+    @{
+        var contested = Session.Engine!.ContestedFronts();
+        var combat = Session.State!.ActiveCombat;
+    }
+    @if (contested.Count == 0)
+    {
+        <p>No fronts are contested.</p>
+        <button class="btn primary" @onclick="() => Session.Act(e => e.EndBattle())">End Battle</button>
+    }
+    else
+    {
+        <p>Tap a contested front. Combat is simultaneous. Casualties come off rifles first.</p>
+        <div class="chip-row">
+            @foreach (var id in contested)
+            {
+                <button class="btn compact @(combat?.Front == id ? "primary" : "")"
+                        @onclick="() => Session.Act(e => e.SelectBattle(id))">
+                    @MapCatalog.Get(id).ShortName
+                </button>
+            }
+        </div>
+        @if (combat is not null)
+        {
+            var front = Session.State.Front(combat.Front);
+            var atk = front.Stack(Session.State.ActiveSide);
+            var def = front.Stack(Session.State.ActiveSide.Opponent());
+            <p><strong>@MapCatalog.Get(combat.Front).Name</strong> · round @combat.Round</p>
+            <p>Attack @atk.Rifles rifles / @atk.Batteries batteries vs defence @def.Rifles / @def.Batteries</p>
+            @if (combat.LastAttackerRolls.Count > 0)
+            {
+                <div class="dice">
+                    <div>
+                        <span>Attack rolls</span>
+                        <div class="pips">
+                            @foreach (var roll in combat.LastAttackerRolls)
+                            {
+                                <span class="pip">@roll</span>
+                            }
+                        </div>
+                        <span>Hits @combat.LastAttackerHits</span>
+                    </div>
+                    <div>
+                        <span>Defence rolls</span>
+                        <div class="pips">
+                            @foreach (var roll in combat.LastDefenderRolls)
+                            {
+                                <span class="pip">@roll</span>
+                            }
+                        </div>
+                        <span>Hits @combat.LastDefenderHits</span>
+                    </div>
+                </div>
+            }
+            @if (combat.Resolved)
+            {
+                <p>@combat.Outcome</p>
+            }
+            else
+            {
+                <button class="btn primary" @onclick="() => Session.FightAsync()">Fire</button>
+                <button class="btn" disabled="@(!Session.Engine.CanRetreat(front))"
+                        @onclick="() => Session.Act(e => e.Retreat())">Retreat</button>
+            }
+        }
+        @if (contested.Count == 0)
+        {
+            <button class="btn primary" @onclick="() => Session.Act(e => e.EndBattle())">End Battle</button>
+        }
+        else
+        {
+            <button class="btn" disabled="true">Resolve remaining fronts to continue</button>
+        }
+    }
+</div>

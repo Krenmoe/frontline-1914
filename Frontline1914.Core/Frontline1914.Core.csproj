@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Frontline1914.Core</RootNamespace>
+    <Description>Frontline 1914 game rules, combat, AI, and campaign serialization. No MAUI dependency.</Description>
+  </PropertyGroup>
+
+</Project>
