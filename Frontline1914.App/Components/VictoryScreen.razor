@@ -1,0 +1,12 @@
+@inject GameSession Session
+@inject NavigationManager Nav
+
+<div class="cover">
+    <h1>@Session.State!.Winner?.DisplayName() wins</h1>
+    <p>The campaign is decided.</p>
+    <button class="btn primary" @onclick="Home">Return to menu</button>
+</div>
+
+@code {
+    private void Home() => Nav.NavigateTo("/");
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="228" cy="200" r="92" fill="none" stroke="#B0893E" stroke-width="10" />
+    <path d="M228 118 L242 196 L228 188 L214 196 Z" fill="#EFE4CC" />
+    <rect x="218" y="188" width="20" height="78" fill="#EFE4CC" />
+    <text x="228" y="330" text-anchor="middle" font-size="36" font-family="Georgia, serif" fill="#EFE4CC">1914</text>
+</svg>

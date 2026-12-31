@@ -1,0 +1,40 @@
+@inject GameSession Session
+
+<svg class="map" viewBox="0 0 360 510" role="img" aria-label="Campaign map of eighteen fronts">
+    <rect x="0" y="0" width="360" height="510" rx="16" class="map-sea" />
+    @foreach (var front in MapCatalog.Fronts)
+    {
+        foreach (var n in front.Neighbors.Where(id => id > front.Id))
+        {
+            var other = MapCatalog.Get(n);
+            <line x1="@front.MapX" y1="@front.MapY" x2="@other.MapX" y2="@other.MapY" class="lane" />
+        }
+    }
+    @foreach (var def in MapCatalog.Fronts)
+    {
+        var state = Session.State!.Front(def.Id);
+        var selected = Session.Selected == def.Id || Session.MarchFrom == def.Id;
+        var contested = state.IsContested;
+        var ownerClass = state.Owner == Side.Central ? "own-central" : "own-entente";
+        <g class="node @ownerClass @(selected ? "selected" : "") @(contested ? "contested" : "")"
+           @onclick="() => OnTap.InvokeAsync(def.Id)">
+            <rect x="@(def.MapX - 34)" y="@(def.MapY - 22)" width="68" height="44" rx="8" />
+            <text x="@def.MapX" y="@(def.MapY - 4)" class="node-name">@def.ShortName</text>
+            <text x="@def.MapX" y="@(def.MapY + 12)" class="node-units">@UnitLabel(state)</text>
+        </g>
+    }
+</svg>
+
+@code {
+    [Parameter] public EventCallback<FrontId> OnTap { get; set; }
+
+    private static string UnitLabel(FrontState state)
+    {
+        var c = state.Central.Total;
+        var e = state.Entente.Total;
+        if (c > 0 && e > 0) return $"C{c} · E{e}";
+        if (c > 0) return $"C {state.Central.Rifles}/{state.Central.Batteries}";
+        if (e > 0) return $"E {state.Entente.Rifles}/{state.Entente.Batteries}";
+        return "—";
+    }
+}

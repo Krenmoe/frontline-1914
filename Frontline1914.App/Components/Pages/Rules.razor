@@ -1,0 +1,56 @@
+@page "/rules"
+@inject NavigationManager Nav
+
+<div class="topbar">
+    <button class="btn ghost compact" @onclick='() => Nav.NavigateTo("/")'>Back</button>
+    <h1>Rules</h1>
+</div>
+
+<p class="lede">Original Frontline 1914 rules. Eighteen fronts, two staffs, four phases.</p>
+
+@foreach (var block in RulesText.Sections)
+{
+    <section class="rules-block">
+        <h2>@block.Heading</h2>
+        <p>@block.Body</p>
+    </section>
+}
+
+<section class="rules-block">
+    <h2>Starting map</h2>
+    <p>Each front lists starting owner, supply income, and opening garrison (rifle corps / gun batteries).</p>
+    <ul class="front-list">
+        @foreach (var front in MapCatalog.Fronts)
+        {
+            <li>
+                <strong>@front.Name</strong>
+                — @front.StartOwner.DisplayName()
+                — supply @front.SupplyIncome
+                — @front.StartRifles rifle@(front.StartRifles == 1 ? "" : "s")
+                / @front.StartBatteries batter@(front.StartBatteries == 1 ? "y" : "ies")
+                @if (front.IsCapital)
+                {
+                    <span> · capital</span>
+                }
+            </li>
+        }
+    </ul>
+</section>
+
+<section class="rules-block">
+    <h2>Adjacency</h2>
+    <ul class="front-list">
+        @foreach (var front in MapCatalog.Fronts)
+        {
+            <li>
+                <strong>@front.Name</strong>:
+                @string.Join(", ", front.Neighbors.Select(n => MapCatalog.Get(n).Name))
+            </li>
+        }
+    </ul>
+</section>
+
+<section class="rules-block">
+    <h2>Opening treasuries</h2>
+    <p>Central Powers begin with @MapCatalog.StartingIncome(Side.Central) supply. Entente begin with @MapCatalog.StartingIncome(Side.Entente) supply. That is the income of the fronts each staff holds at the opening, paid before the first Purchase.</p>
+</section>

@@ -1,0 +1,7 @@
+@inject GameSession Session
+
+<div class="cover">
+    <h1>Pass the phone</h1>
+    <p>The board is hidden. Hand the device to the <strong>@Session.State!.ActiveSide.DisplayName()</strong> staff.</p>
+    <button class="btn primary" @onclick="() => Session.Act(e => e.ConfirmHandoff())">I have the phone</button>
+</div>

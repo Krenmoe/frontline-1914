@@ -1,0 +1,30 @@
+@inject GameSession Session
+
+<div class="phase-bar">
+    @foreach (var phase in Phases)
+    {
+        var active = Session.State?.Phase == phase;
+        <div class="phase @(active ? "on" : "")">@Label(phase)</div>
+    }
+</div>
+<div class="staff-line">
+    <span>Turn @Session.State?.TurnNumber</span>
+    <span class="@(Session.State?.ActiveSide == Side.Central ? "central" : "entente")">@Session.State?.ActiveSide.DisplayName()</span>
+    <span>Supply @Session.State?.SupplyOf(Session.State.ActiveSide)</span>
+</div>
+
+@code {
+    private static readonly GamePhase[] Phases =
+    [
+        GamePhase.Purchase, GamePhase.March, GamePhase.Battle, GamePhase.Supply
+    ];
+
+    private static string Label(GamePhase phase) => phase switch
+    {
+        GamePhase.Purchase => "Purchase",
+        GamePhase.March => "March",
+        GamePhase.Battle => "Battle",
+        GamePhase.Supply => "Supply",
+        _ => phase.ToString()
+    };
+}

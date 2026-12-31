@@ -1,0 +1,16 @@
+@inject GameSession Session
+
+<div class="panel">
+    <h2>Supply</h2>
+    @if (Session.State?.LastSupply is { } supply)
+    {
+        <p>@supply.Side.DisplayName() collected <strong>@supply.Income</strong>. Treasury @supply.TreasuryAfter.</p>
+        <ul class="front-list compact-list">
+            @foreach (var line in supply.Lines)
+            {
+                <li>@line</li>
+            }
+        </ul>
+    }
+    <button class="btn primary" @onclick="() => Session.Act(e => e.ConfirmSupply())">End turn</button>
+</div>

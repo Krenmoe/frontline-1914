@@ -1,0 +1,76 @@
+@inject GameSession Session
+
+<div class="panel">
+    <h2>March</h2>
+    @if (Session.MarchFrom is null)
+    {
+        <p>Tap a front with ready units, then tap an adjacent front.</p>
+    }
+    else
+    {
+        var from = Session.MarchFrom.Value;
+        var side = Session.State!.ActiveSide;
+        var src = Session.State.Front(from);
+        <p>From <strong>@MapCatalog.Get(from).Name</strong> · ready @src.ReadyRifles(side) rifles, @src.ReadyBatteries(side) batteries</p>
+        @if (Session.Selected is FrontId dest && dest != from && MapCatalog.AreAdjacent(from, dest))
+        {
+            <p>To <strong>@MapCatalog.Get(dest).Name</strong></p>
+            <div class="stepper">
+                <span>Rifles</span>
+                <button class="btn compact" @onclick="() => AdjustRifles(-1)">−</button>
+                <strong>@Session.MarchRifles</strong>
+                <button class="btn compact" @onclick="() => AdjustRifles(1)">+</button>
+            </div>
+            <div class="stepper">
+                <span>Batteries</span>
+                <button class="btn compact" @onclick="() => AdjustBatteries(-1)">−</button>
+                <strong>@Session.MarchBatteries</strong>
+                <button class="btn compact" @onclick="() => AdjustBatteries(1)">+</button>
+            </div>
+            <button class="btn primary" @onclick="ConfirmMarch">March</button>
+        }
+        else
+        {
+            <p>Tap an adjacent front.</p>
+        }
+        <button class="btn ghost" @onclick="ClearMarch">Clear selection</button>
+    }
+    <button class="btn" @onclick="EndMarch">End March</button>
+</div>
+
+@code {
+    private void AdjustRifles(int delta)
+    {
+        var max = Session.State!.Front(Session.MarchFrom!.Value).ReadyRifles(Session.State.ActiveSide);
+        Session.MarchRifles = Math.Clamp(Session.MarchRifles + delta, 0, max);
+        Session.Notify();
+    }
+
+    private void AdjustBatteries(int delta)
+    {
+        var max = Session.State!.Front(Session.MarchFrom!.Value).ReadyBatteries(Session.State.ActiveSide);
+        Session.MarchBatteries = Math.Clamp(Session.MarchBatteries + delta, 0, max);
+        Session.Notify();
+    }
+
+    private async Task ConfirmMarch()
+    {
+        if (Session.MarchFrom is null || Session.Selected is null) return;
+        var from = Session.MarchFrom.Value;
+        var to = Session.Selected.Value;
+        await Session.Act(e => e.March(from, to, Session.MarchRifles, Session.MarchBatteries));
+        Session.MarchFrom = null;
+    }
+
+    private void ClearMarch()
+    {
+        Session.MarchFrom = null;
+        Session.Notify();
+    }
+
+    private async Task EndMarch()
+    {
+        Session.MarchFrom = null;
+        await Session.Act(e => e.EndMarch());
+    }
+}
